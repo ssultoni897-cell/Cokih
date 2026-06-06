@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WA BUG ULTIMATE - LOGIN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0f16;
+            font-family: 'Inter', 'Segoe UI', monospace;
+            padding: 16px;
+            color: #ddd;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* LOGIN BOX */
+        .login-box {
+            max-width: 400px;
+            width: 100%;
+            background: #0f1722;
+            border-radius: 48px;
+            padding: 32px 24px;
+            text-align: center;
+            border: 1px solid #2d3e4b;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .login-box h2 {
+            margin-bottom: 8px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 60px;
+            border: none;
+            background: #1e2f3a;
+            color: white;
+            font-size: 16px;
+        }
+        .login-box button {
+            background: #25d366;
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            margin-top: 8px;
+        }
+        .error-msg {
+            color: #ff6666;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+        .badge-login {
+            background: #25d36622;
+            padding: 6px 12px;
+            border-radius: 60px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        /* DASHBOARD (sama seperti sebelumnya + tambahan logout) */
+        .dashboard {
+            max-width: 500px;
+            margin: auto;
+            background: #0f1722;
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 1px solid #2d3e4b;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .badge {
+            background: #25d366;
+            color: black;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 12px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 20px 0;
+        }
+        .card-feature {
+            background: #1a2532;
+            border-radius: 28px;
+            padding: 16px;
+            text-align: center;
+            transition: 0.2s;
+            border: 1px solid #2f4255;
+        }
+        .card-feature h4 {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        button {
+            background: #25d366;
+            border: none;
+            padding: 10px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        button.danger {
+            background: #dc3545;
+        }
+        button.warning {
+            background: #ff9800;
+        }
+        .toggle-btn {
+            background: #2c3e40;
+        }
+        .log-box {
+            background: #03070c;
+            border-radius: 24px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 12px;
+            height: 150px;
+            overflow-y: auto;
+            margin: 15px 0;
+            border: 1px solid #25d36655;
+        }
+        .buyer-item {
+            background: #0f1a1f;
+            padding: 10px 12px;
+            border-radius: 60px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 60px;
+            border: none;
+            background: #1e2f3a;
+            color: white;
+            margin: 6px 0;
+        }
+        .status-led {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #25d366;
+            margin-right: 6px;
+            box-shadow: 0 0 6px #25d366;
+        }
+        hr {
+            border-color: #2f4255;
+            margin: 15px 0;
+        }
+        .fake-ril {
+            font-size: 11px;
+            text-align: center;
+            color: #ffb347;
+            margin-top: 16px;
+        }
+        .logout-btn {
+            background: #ff9800;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- FORM LOGIN (AWAL) -->
+    <div id="loginContainer" class="login-box">
+        <div class="badge-login">🔐 RESTRICTED ACCESS 🔐</div>
+        <h2>⚡ AMBATUKAM BUG WA ⚡</h2>
+        <p style="margin-bottom: 20px; font-size: 14px;">Login dulu biar bisa akses dashboard</p>
+        <input type="text" id="loginUsername" placeholder="Username" autocomplete="off">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button onclick="doLogin()">🚪 LOGIN /P</button>
+        <div id="loginError" class="error-msg"></div>
+        <p style="margin-top: 20px; font-size: 12px;">demo: admin / admin123 | user / user123</p>
+    </div>
+
+    <!-- DASHBOARD (AWALNYA HIDDEN) -->
+    <div id="dashboardContainer" style="display: none; width: 100%;">
+        <div class="dashboard">
+            <div class="header">
+                <span class="badge">🔥 WA BUG ULTIMATE v5.0 🔥</span>
+                <h2 style="margin: 8px 0;">⚡ AMBATUKAM EDITION ⚡</h2>
+                <p style="font-size:12px;">/P | /Pu | Simulasi Hacking Tools (100% Fake)</p>
+                <button class="logout-btn" onclick="doLogout()">🚪 LOGOUT /Pu</button>
+            </div>
+
+            <!-- FITUR LOCK HP + KAMERA + BATRE -->
+            <div class="grid-2">
+                <div class="card-feature">
+                    <h4>🔒 LOCK HP TARGET</h4>
+                    <button id="lockBtn" class="warning">LOCK DEVICE /P</button>
+                    <button id="unlockBtn" class="toggle-btn">UNLOCK (fake)</button>
+                </div>
+                <div class="card-feature">
+                    <h4>📸 AMBIL KAMERA</h4>
+                    <button id="camBtn">📷 CAPTURE KAMERA /Pu</button>
+                    <p style="font-size:10px; margin-top:6px;">(efek foto random palsu)</p>
+                </div>
+                <div class="card-feature">
+                    <h4>🔋 BATRE CONTROL</h4>
+                    <button id="drainBatt">🔻 DRAIN BATRE</button>
+                    <button id="fullBatt">🔺 FULL BATRE (fake)</button>
+                    <p id="battStatus" style="font-size:13px; margin-top:6px;">🔋 Batre: 87%</p>
+                </div>
+                <div class="card-feature">
+                    <h4>📱 BUG WA REAL</h4>
+                    <button id="bugSpam">💣 SPAM BUG CRASH</button>
+                    <button id="bugGhost">👻 STIKER GHOST</button>
+                </div>
+            </div>
+
+            <!-- DASHBOARD STATS -->
+            <div style="background:#0a1118; border-radius: 30px; padding: 12px; margin: 12px 0;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>🎯 Target aktif: <span id="totalTarget">24</span></span>
+                    <span>💰 Saldo bug: $<span id="fakeSaldo">3.200</span></span>
+                    <span>👥 Buyer: <span id="totalBuyerCount">3</span></span>
+                </div>
+                <div style="height:4px; background:#2a3a44; border-radius: 4px; margin-top: 8px;">
+                    <div style="width: 70%; height: 4px; background:#25d366; border-radius: 4px;"></div>
+                </div>
+            </div>
+
+            <!-- SISTEM AKUN BUYER -->
+            <h3>👥 SISTEM BUYER (PREMIUM)</h3>
+            <input type="text" id="buyerName" placeholder="Nama buyer baru">
+            <input type="text" id="buyerPass" placeholder="Password (fake)">
+            <button onclick="addBuyer()" style="background:#25d366;">➕ TAMBAH BUYER</button>
+            <div id="buyerList" style="margin-top: 12px;"></div>
+
+            <!-- LOG EKSEKUSI -->
+            <div class="log-box" id="logMessage">
+                [SISTEM] Dashboard bug fake siap. /P /Pu dihormati.
+            </div>
+
+            <button onclick="clearLog()" class="danger">🧹 CLEAR LOG</button>
+            <div class="fake-ril">⚠️ INI 100% SIMULASI VISUAL. BUG TIDAK NYATA. HANYA UNTUK EDUKASI & GAYA-GAYAAN.</div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- SISTEM LOGIN (FAKE) ----------
+        // Daftar user yang diizinkan (bisa lo tambah sendiri)
+        const validUsers = [
+            { username: "admin", password: "admin123" },
+            { username: "user", password: "user123" },
+            { username: "ambatukam", password: "bugwa" },
+            { username: "buyer", password: "belibug" }
+        ];
+
+        function doLogin() {
+            let user = document.getElementById("loginUsername").value.trim();
+            let pass = document.getElementById("loginPassword").value.trim();
+            let isValid = validUsers.some(acc => acc.username === user && acc.password === pass);
+            
+            if(isValid) {
+                // login berhasil, tampilkan dashboard
+                document.getElementById("loginContainer").style.display = "none";
+                document.getElementById("dashboardContainer").style.display = "block";
+                addLog(`✅ Login berhasil sebagai: ${user} (${new Date().toLocaleString()})`, "#25d366");
+            } else {
+                document.getElementById("loginError").innerHTML = "❌ Username / password salah! /P gagal.";
+            }
+        }
+
+        function doLogout() {
+            document.getElementById("loginContainer").style.display = "flex";
+            document.getElementById("dashboardContainer").style.display = "none";
+            document.getElementById("loginUsername").value = "";
+            document.getElementById("loginPassword").value = "";
+            document.getElementById("loginError").innerHTML = "";
+        }
+
+        // ---------- DASHBOARD FEATURE (sama seperti sebelumnya) ----------
+        let buyers = [
+            { id: 1, name: "DARKLORD", pass: "admin123", status: "premium" },
+            { id: 2, name: "BOTEXPLOIT", pass: "bug123", status: "basic" },
+            { id: 3, name: "HUNTERWA", pass: "hack69", status: "premium" }
+        ];
+        let totalTarget = 24;
+        let fakeSaldo = 3200;
+        let battPercent = 87;
+
+        function updateBuyerUI() {
+            let container = document.getElementById("buyerList");
+            if(!container) return;
+            container.innerHTML = "";
+            buyers.forEach(b => {
+                let div = document.createElement("div");
+                div.className = "buyer-item";
+                div.innerHTML = `
+                    <span><strong>${b.name}</strong> (${b.status}) pass: ${b.pass}</span>
+                    <span style="color:#ff6666; cursor:pointer;" onclick="deleteBuyer(${b.id})">🗑️ Hapus</span>
+                `;
+                container.appendChild(div);
+            });
+            let totalSpan = document.getElementById("totalBuyerCount");
+            if(totalSpan) totalSpan.innerText = buyers.length;
+            let targetSpan = document.getElementById("totalTarget");
+            if(targetSpan) targetSpan.innerText = totalTarget;
+            let saldoSpan = document.getElementById("fakeSaldo");
+            if(saldoSpan) saldoSpan.innerText = fakeSaldo;
+            let battSpan = document.getElementById("battStatus");
+            if(battSpan) battSpan.innerHTML = `🔋 Batre: ${battPercent}%`;
+        }
+
+        function addBuyer() {
+            let name = document.getElementById("buyerName")?.value.trim();
+            let pass = document.getElementById("buyerPass")?.value.trim();
+            if(!name || !pass) {
+                addLog("⚠️ Nama & password harus diisi!", "#ffaa00");
+                return;
+            }
+            let newId = buyers.length + 1;
+            buyers.push({ id: newId, name: name, pass: pass, status: "premium" });
+            addLog(`✅ Buyer premium ditambahkan: ${name} (pass: ${pass})`, "#25d366");
+            updateBuyerUI();
+            if(document.getElementById("buyerName")) document.getElementById("buyerName").value = "";
+            if(document.getElementById("buyerPass")) document.getElementById("buyerPass").value = "";
+        }
+
+        function deleteBuyer(id) {
+            let index = buyers.findIndex(b => b.id === id);
+            if(index !== -1) {
+                let removed = buyers[index].name;
+                buyers.splice(index, 1);
+                addLog(`🗑️ Buyer ${removed} dihapus dari dashboard.`, "#ffb347");
+                updateBuyerUI();
+            }
+        }
+
+        function addLog(msg, color="#b96eff") {
+            let logDiv = document.getElementById("logMessage");
+            if(!logDiv) return;
+            let time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<span style="color:${color};">[${time}] ${msg}</span><br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            let logDiv = document.getElementById("logMessage");
+            if(logDiv) logDiv.innerHTML = "[LOG] Dibersihkan oleh user.<br>";
+        }
+
+        // inisialisasi event setelah dashboard muncul (pake setTimeout biar aman)
+        setTimeout(() => {
+            let lockBtn = document.getElementById("lockBtn");
+            if(lockBtn) {
+                lockBtn.onclick = () => addLog(`🔒 [EKSEKUSI /P] LOCK HP target berhasil dikirim! (simulasi)`, "#ff6666");
+                document.getElementById("unlockBtn").onclick = () => addLog(`🔓 Perintah unlock remote (simulasi) dikirim.`, "#88ff88");
+                document.getElementById("camBtn").onclick = () => addLog(`📸 [EKSEKUSI /Pu] Akses kamera target berhasil! Foto dummy diambil. (simulasi)`, "#ffb347");
+                document.getElementById("drainBatt").onclick = () => {
+                    battPercent = Math.max(0, battPercent - 23);
+                    updateBuyerUI();
+                    addLog(`🔻 DRAIN BATRE: baterai turun ke ${battPercent}% (simulasi)`, "#ffaa66");
+                };
+                document.getElementById("fullBatt").onclick = () => {
+                    battPercent = 100;
+                    updateBuyerUI();
+                    addLog(`🔋 FULL BATRE: baterai target diisi 100% (simulasi)`, "#88ff88");
+                };
+                document.getElementById("bugSpam").onclick = () => {
+                    addLog(`💣 [BUG SPAM] Mengirim 1000+ pesan palsu ke target. WA fake crash!`, "#ff7777");
+                    totalTarget += 2;
+                    fakeSaldo += 150;
+                    updateBuyerUI();
+                };
+                document.getElementById("bugGhost").onclick = () => addLog(`👻 [STIKER GHOST] Stiker tembus layout dikirim (cuma efek visual)`, "#c084fc");
+            }
+            updateBuyerUI();
+            if(document.getElementById("logMessage")) addLog(`⚡ Dashboard Ultimate siap. Fitur lock/kamera/batre + buyer aktif.`, "#25d366");
+        }, 100);
+    </script>
+</body>
+</html>
